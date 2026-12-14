@@ -1,0 +1,177 @@
+sushi
+
+pegar esto primero.
+--------------------------------------------
+
+CREATE DATABASE restaurante_sushi
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+
+USE restaurante_sushi;
+
+------------------------------------------------------------
+
+
+CREATE TABLE proveedor (
+    id_proveedor INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    contacto VARCHAR(100) NOT NULL,
+    cp VARCHAR(10) NOT NULL,
+    calle VARCHAR(150) NOT NULL,
+    num VARCHAR(10) NOT NULL,
+    PRIMARY KEY (id_proveedor)
+);
+
+CREATE TABLE restaurante (
+    cif VARCHAR(9) NOT NULL,
+    n_registro VARCHAR(50) NOT NULL UNIQUE,
+    nombre VARCHAR(100) NOT NULL,
+    telefono VARCHAR(15) NOT NULL,
+    cp VARCHAR(10) NOT NULL,
+    calle VARCHAR(150) NOT NULL,
+    num VARCHAR(10) NOT NULL,
+    PRIMARY KEY (cif)
+);
+
+CREATE TABLE sushi (
+    id_sushi INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    precio DECIMAL(5,2) NOT NULL,
+    PRIMARY KEY (id_sushi),
+    CONSTRAINT chk_precio_sushi CHECK (precio > 0)
+);
+
+CREATE TABLE ingrediente (
+    id_ingrediente INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    id_proveedor INT NOT NULL,
+    PRIMARY KEY (id_ingrediente),
+    FOREIGN KEY (id_proveedor)
+        REFERENCES proveedor (id_proveedor)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+CREATE TABLE telefonos (
+    id_proveedor INT NOT NULL,
+    telefono VARCHAR(15) NOT NULL,
+    PRIMARY KEY (id_proveedor, telefono),
+    FOREIGN KEY (id_proveedor)
+        REFERENCES proveedor (id_proveedor)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE pedido (
+    id_pedido INT NOT NULL AUTO_INCREMENT,
+    mesa INT NOT NULL,
+    pago ENUM('Efectivo', 'Tarjeta', 'Bizum') NOT NULL,
+    cif VARCHAR(9) NOT NULL,
+    PRIMARY KEY (id_pedido),
+    FOREIGN KEY (cif)
+        REFERENCES restaurante (cif)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE empleado (
+    dni VARCHAR(9) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    sueldo DECIMAL(6,2) NOT NULL,
+    turno ENUM('Mañana', 'Tarde', 'Noche') NOT NULL,
+    cif VARCHAR(9) NOT NULL,
+    PRIMARY KEY (dni),
+    CONSTRAINT chk_sueldo_empleado CHECK (sueldo > 0),
+    FOREIGN KEY (cif)
+        REFERENCES restaurante (cif)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE camarero (
+    dni VARCHAR(9) NOT NULL,
+    puesto VARCHAR(50) NOT NULL,
+    PRIMARY KEY (dni),
+    FOREIGN KEY (dni)
+        REFERENCES empleado (dni)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE limpieza (
+    dni VARCHAR(9) NOT NULL,
+    empresa VARCHAR(100) NOT NULL,
+    PRIMARY KEY (dni),
+    FOREIGN KEY (dni)
+        REFERENCES empleado (dni)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE chef (
+    dni VARCHAR(9) NOT NULL,
+    reg_sanitario VARCHAR(50) NOT NULL UNIQUE,
+    PRIMARY KEY (dni),
+    FOREIGN KEY (dni)
+        REFERENCES empleado (dni)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE alergeno (
+    id_ingrediente INT NOT NULL,
+    alergeno VARCHAR(50) NOT NULL,
+    PRIMARY KEY (id_ingrediente, alergeno),
+    FOREIGN KEY (id_ingrediente)
+        REFERENCES ingrediente (id_ingrediente)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE sushi_ingrediente (
+    id_sushi INT NOT NULL,
+    id_ingrediente INT NOT NULL,
+    cantidad DECIMAL(6,2) NOT NULL,
+    PRIMARY KEY (id_sushi, id_ingrediente),
+    CONSTRAINT chk_cant_ingrediente CHECK (cantidad > 0),
+    FOREIGN KEY (id_sushi)
+        REFERENCES sushi (id_sushi)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (id_ingrediente)
+        REFERENCES ingrediente (id_ingrediente)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT
+);
+
+CREATE TABLE sushi_pedido (
+    id_sushi INT NOT NULL,
+    id_pedido INT NOT NULL,
+    cantidad INT NOT NULL,
+    PRIMARY KEY (id_sushi, id_pedido),
+    CONSTRAINT chk_cant_pedido CHECK (cantidad > 0),
+    FOREIGN KEY (id_sushi)
+        REFERENCES sushi (id_sushi)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    FOREIGN KEY (id_pedido)
+        REFERENCES pedido (id_pedido)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+CREATE TABLE chef_sushi (
+    dni VARCHAR(9) NOT NULL,
+    id_sushi INT NOT NULL,
+    PRIMARY KEY (dni, id_sushi),
+    FOREIGN KEY (dni)
+        REFERENCES chef (dni)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (id_sushi)
+        REFERENCES sushi (id_sushi)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);
+
+
